@@ -1,0 +1,105 @@
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #000000;
+    color: #ff0000;
+    font-family: Verdana, Geneva, sans-serif;
+    font-weight: 700;
+    padding: 24px;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0 0 32px;
+    text-align: center;
+    transition: text-shadow 0.15s ease;
+  }
+
+  h1:hover {
+    text-shadow:
+      0 0 10px rgba(255, 0, 0, 0.9),
+      0 0 24px rgba(255, 0, 0, 0.6);
+  }
+
+  /* Download buttons */
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  .download-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 240px;
+    max-width: 100%;
+    padding: 16px;
+    border: 2px solid #4d0b0b;
+    border-radius: 16px;
+    background: #240404;
+    color: inherit;
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .download-btn:hover,
+  .download-btn:focus-visible {
+    transform: translateY(-3px);
+    border-color: #e02424;
+    box-shadow:
+      0 0 30px rgba(255, 0, 0, 0.14),
+      0 0 70px rgba(255, 0, 0, 0.11),
+      0 0 120px rgba(255, 0, 0, 0.08),
+      0 0 180px rgba(255, 0, 0, 0.06);
+    text-shadow:
+      0 0 10px rgba(255, 0, 0, 0.9),
+      0 0 24px rgba(255, 0, 0, 0.6);
+    outline: none;
+  }
+
+  .download-btn:active {
+    transform: translateY(0);
+  }
+
+  .size {
+    font-size: 0.85rem;
+    opacity: 0.8;
+    text-align: center;
+  }
+
+  .note {
+    margin: 28px 0 0;
+    max-width: 520px;
+    text-align: center;
+    font-size: 0.9rem;
+    opacity: 0.85;
+    transition: text-shadow 0.15s ease;
+  }
+
+  .note:hover {
+    text-shadow:
+      0 0 10px rgba(255, 0, 0, 0.9),
+      0 0 24px rgba(255, 0, 0, 0.6);
+  }
+
+  .download-btn img {
+    display: block;
+    width: 160px;
+    height: 160px;
+    object-fit: contain;
+  }
