@@ -1,6 +1,7 @@
 // /dl?v=v2  or  /dl?v=v3
 // Counts UNIQUE downloads: one user counts one time per version.
 // The marker is a cookie that lasts one year.
+// One address counts only a few clicks a minute, so nobody can raise the numbers.
 // The download works even when the counter is not set up.
 
 const FILES = {
@@ -9,6 +10,8 @@ const FILES = {
 };
 
 const COOKIE_MAX_AGE = 31536000; // one year
+const MAX_CLICKS = 5; // clicks from one address...
+const WINDOW_SECONDS = 60; // ...per this many seconds
 
 // Crawlers, chat previews, monitors and scripts. They are not people.
 const BOT_WORDS = [
@@ -35,6 +38,16 @@ function alreadyCounted(cookieHeader, name) {
     .some((part) => part.trim().startsWith(name + "="));
 }
 
+// True when this address already used its clicks in this minute.
+async function tooMany(kv, ip) {
+  if (!ip) return false; // no address to count: do not block
+  const key = "rate:" + ip;
+  const used = Number((await kv.get(key)) || "0");
+  if (used >= MAX_CLICKS) return true;
+  await kv.put(key, String(used + 1), { expirationTtl: WINDOW_SECONDS });
+  return false;
+}
+
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const version = (url.searchParams.get("v") || "").toLowerCase();
@@ -47,10 +60,11 @@ export async function onRequestGet(context) {
   const cookieName = "duddi_dl_" + version;
   const seen = alreadyCounted(context.request.headers.get("Cookie"), cookieName);
   const bot = isBot(context.request.headers.get("User-Agent"));
+  const ip = context.request.headers.get("CF-Connecting-IP");
 
   try {
     const kv = context.env && context.env.DOWNLOADS;
-    if (kv && !bot) {
+    if (kv && !bot && !(await tooMany(kv, ip))) {
       // All clicks.
       const hitsKey = "hits:" + version;
       const hits = Number((await kv.get(hitsKey)) || "0");
