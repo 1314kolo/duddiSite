@@ -10,6 +10,7 @@ const FILES = {
 };
 
 const COOKIE_MAX_AGE = 31536000; // one year
+const SITE_COOKIE = "duddi_dl_any"; // one person, both versions together
 const MAX_CLICKS = 5; // clicks from one address...
 const WINDOW_SECONDS = 60; // ...per this many seconds
 
@@ -58,7 +59,9 @@ export async function onRequestGet(context) {
   }
 
   const cookieName = "duddi_dl_" + version;
-  const seen = alreadyCounted(context.request.headers.get("Cookie"), cookieName);
+  const cookieHeader = context.request.headers.get("Cookie");
+  const seen = alreadyCounted(cookieHeader, cookieName);
+  const seenAny = alreadyCounted(cookieHeader, SITE_COOKIE);
   const bot = isBot(context.request.headers.get("User-Agent"));
   const ip = context.request.headers.get("CF-Connecting-IP");
 
@@ -77,6 +80,12 @@ export async function onRequestGet(context) {
         await kv.put(countKey, String(count + 1));
         await kv.put("last:" + version, new Date().toISOString());
       }
+
+      // Unique people, both versions together.
+      if (!seenAny) {
+        const all = Number((await kv.get("count:all")) || "0");
+        await kv.put("count:all", String(all + 1));
+      }
     }
   } catch (err) {
     // Never block a download because of a counter problem.
@@ -91,6 +100,13 @@ export async function onRequestGet(context) {
     headers.append(
       "Set-Cookie",
       cookieName + "=1; Path=/; Max-Age=" + COOKIE_MAX_AGE + "; SameSite=Lax; Secure"
+    );
+  }
+
+  if (!seenAny && !bot) {
+    headers.append(
+      "Set-Cookie",
+      SITE_COOKIE + "=1; Path=/; Max-Age=" + COOKIE_MAX_AGE + "; SameSite=Lax; Secure"
     );
   }
 
