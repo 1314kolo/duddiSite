@@ -1,6 +1,42 @@
 // /stats?key=YOUR_SECRET
-// Shows unique download counts. Only you know the key.
+// Private download numbers, in the same look as the download page.
 // Set STATS_KEY in the Pages project. Without it, this page is always 404.
+
+const VERSIONS = [
+  { id: "v2", name: "V2", icon: "duddi-v2.png" },
+  { id: "v3", name: "V3", icon: "duddi-v3.png" },
+];
+
+function when(iso) {
+  if (!iso) return "no download yet";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "no download yet";
+  return (
+    d.getUTCDate() +
+    " " +
+    d.toLocaleString("en-GB", { month: "short", timeZone: "UTC" }) +
+    " " +
+    d.getUTCFullYear() +
+    ", " +
+    String(d.getUTCHours()).padStart(2, "0") +
+    ":" +
+    String(d.getUTCMinutes()).padStart(2, "0") +
+    " UTC"
+  );
+}
+
+function card(v, unique, clicks, last) {
+  return (
+    '<div class="download-btn stat-card">' +
+    '<span class="size">' + v.name + "</span>" +
+    '<img src="' + v.icon + '" alt="Duddi ' + v.name + ' icon">' +
+    '<span class="stat-num">' + unique + "</span>" +
+    '<span class="size">unique downloads</span>' +
+    '<span class="size">' + clicks + " clicks in total</span>" +
+    '<span class="size">last: ' + when(last) + "</span>" +
+    "</div>"
+  );
+}
 
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
@@ -16,18 +52,37 @@ export async function onRequestGet(context) {
     return new Response("No DOWNLOADS binding set on this project", { status: 500 });
   }
 
-  const out = {};
-  for (const v of ["v2", "v3"]) {
-    out[v] = {
-      uniqueDownloads: Number((await kv.get("count:" + v)) || "0"),
-      allClicks: Number((await kv.get("hits:" + v)) || "0"),
-      lastUniqueDownload: (await kv.get("last:" + v)) || null,
-    };
+  let cards = "";
+  for (const v of VERSIONS) {
+    const unique = Number((await kv.get("count:" + v.id)) || "0");
+    const clicks = Number((await kv.get("hits:" + v.id)) || "0");
+    const last = await kv.get("last:" + v.id);
+    cards += card(v, unique, clicks, last);
   }
 
-  return new Response(JSON.stringify(out, null, 2), {
+  const html =
+    "<!DOCTYPE html>\n" +
+    '<html lang="en">\n' +
+    "<head>\n" +
+    '<meta charset="UTF-8">\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+    '<meta name="robots" content="noindex, nofollow">\n' +
+    "<title>Duddi Downloads - Numbers</title>\n" +
+    '<link rel="icon" type="image/png" href="duddi-256.png?v=3">\n' +
+    '<link rel="stylesheet" href="style.css?v=8">\n' +
+    "</head>\n" +
+    "<body>\n" +
+    "  <h1>Downloads</h1>\n\n" +
+    '  <div class="buttons">\n' +
+    cards +
+    "\n  </div>\n\n" +
+    '  <p class="note">Only you can see this page. A user counts one time per version, for one year.</p>\n' +
+    "</body>\n" +
+    "</html>\n";
+
+  return new Response(html, {
     headers: {
-      "Content-Type": "application/json; charset=utf-8",
+      "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "no-store",
     },
   });
