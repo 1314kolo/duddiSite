@@ -5,17 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Duddi | Home</title>
 <link rel="icon" type="image/png" href="/duddi-256.png?v=3">
-<link rel="stylesheet" href="/style.css?v=11">
+<link rel="stylesheet" href="/style.css?v=13">
 </head>
-<body>
+<body class="page-home">
   <nav class="topbar">
     <img class="bar-icon" src="/duddi-256.png" alt="Duddi">
     <a class="nav-link" href="/" aria-current="page">Home</a>
     <a class="nav-link" href="/download">Download</a>
   </nav>
 
-  <h1>Duddi</h1>
+  <h1>Duddi.exe, the Mohammad Haj Khalifeh</h1>
 
-  <p class="note">This page is temporary.</p>
+  <p class="count-line">
+    <span class="stat-num" id="unique-count">&mdash;</span>
+    <span id="unique-label">unique downloads</span>
+  </p>
+
+  <script>
+    // Show the real count from the counter, both versions together.
+    // If the counter cannot answer, show nothing, never a made-up number.
+    fetch("/count", { cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("no counter");
+        return res.json();
+      })
+      .then(function (data) {
+        var total = data && data.total;
+        if (typeof total !== "number") throw new Error("bad answer");
+        document.getElementById("unique-count").textContent = total.toLocaleString("en-GB");
+      })
+      .catch(function () {
+        document.querySelector(".count-line").style.display = "none";
+      });
+  </script>
 </body>
 </html>
