@@ -10,6 +10,24 @@ const FILES = {
 
 const COOKIE_MAX_AGE = 31536000; // one year
 
+// Crawlers, chat previews, monitors and scripts. They are not people.
+const BOT_WORDS = [
+  "bot", "crawler", "spider", "crawl", "slurp", "scraper", "scraping",
+  "headless", "phantom", "lighthouse", "pagespeed", "monitor", "uptime",
+  "pingdom", "statuscake", "curl", "wget", "python", "java/", "okhttp",
+  "go-http-client", "axios", "node-fetch", "libwww", "httpclient", "postman",
+  "facebook", "twitter", "slack", "discord", "telegram", "whatsapp",
+  "linkedin", "pinterest", "embedly", "iframely", "reddit", "tumblr",
+  "semrush", "ahrefs", "mj12", "dotbot", "petalbot", "bytespider",
+  "applebot", "archive.org", "ia_archiver", "preview", "fetcher",
+];
+
+function isBot(userAgent) {
+  const ua = (userAgent || "").toLowerCase();
+  if (!ua) return true; // no user agent: a script, not a browser
+  return BOT_WORDS.some((word) => ua.includes(word));
+}
+
 function alreadyCounted(cookieHeader, name) {
   if (!cookieHeader) return false;
   return cookieHeader
@@ -28,10 +46,11 @@ export async function onRequestGet(context) {
 
   const cookieName = "duddi_dl_" + version;
   const seen = alreadyCounted(context.request.headers.get("Cookie"), cookieName);
+  const bot = isBot(context.request.headers.get("User-Agent"));
 
   try {
     const kv = context.env && context.env.DOWNLOADS;
-    if (kv) {
+    if (kv && !bot) {
       // All clicks.
       const hitsKey = "hits:" + version;
       const hits = Number((await kv.get(hitsKey)) || "0");
@@ -54,7 +73,7 @@ export async function onRequestGet(context) {
     "Cache-Control": "no-store",
   });
 
-  if (!seen) {
+  if (!seen && !bot) {
     headers.append(
       "Set-Cookie",
       cookieName + "=1; Path=/; Max-Age=" + COOKIE_MAX_AGE + "; SameSite=Lax; Secure"
