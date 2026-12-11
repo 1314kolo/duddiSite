@@ -104,6 +104,13 @@
     object-fit: contain;
   }
 
+  /* 404 page */
+  .err-code {
+    font-size: 6rem;
+    line-height: 1;
+    margin: 0 0 4px;
+  }
+
   /* Private stats page */
   .stat-card {
     cursor: default;
