@@ -103,3 +103,14 @@
     height: 160px;
     object-fit: contain;
   }
+
+  /* Private stats page */
+  .stat-card {
+    cursor: default;
+  }
+
+  .stat-num {
+    font-size: 2.6rem;
+    font-weight: 700;
+    line-height: 1;
+  }
