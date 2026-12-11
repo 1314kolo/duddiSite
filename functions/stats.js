@@ -7,22 +7,23 @@ const VERSIONS = [
   { id: "v3", name: "V3", icon: "duddi-v3.png" },
 ];
 
+// Central European Time. Summer time and winter time switch by itself.
+const CET = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Berlin",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZoneName: "short",
+});
+
 function when(iso) {
   if (!iso) return "no download yet";
   const d = new Date(iso);
   if (isNaN(d.getTime())) return "no download yet";
-  return (
-    d.getUTCDate() +
-    " " +
-    d.toLocaleString("en-GB", { month: "short", timeZone: "UTC" }) +
-    " " +
-    d.getUTCFullYear() +
-    ", " +
-    String(d.getUTCHours()).padStart(2, "0") +
-    ":" +
-    String(d.getUTCMinutes()).padStart(2, "0") +
-    " UTC"
-  );
+  return CET.format(d);
 }
 
 function card(v, unique, clicks, last) {
