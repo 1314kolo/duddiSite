@@ -1,6 +1,6 @@
 // /dl?v=v2  or  /dl?v=v3
 // Counts unique people for the home page: one person counts one time, both versions together.
-// The marker is a cookie that lasts one year. Each version also has its own cookie.
+// The marker is a cookie that lasts one year.
 // One address counts only a few clicks a minute, so nobody can raise the numbers.
 // The download works even when the counter is not set up.
 
@@ -58,9 +58,7 @@ export async function onRequestGet(context) {
     return new Response("Not found", { status: 404 });
   }
 
-  const cookieName = "duddi_dl_" + version;
   const cookieHeader = context.request.headers.get("Cookie");
-  const seen = alreadyCounted(cookieHeader, cookieName);
   const seenAny = alreadyCounted(cookieHeader, SITE_COOKIE);
   const bot = isBot(context.request.headers.get("User-Agent"));
   const ip = context.request.headers.get("CF-Connecting-IP");
@@ -73,13 +71,6 @@ export async function onRequestGet(context) {
         const all = Number((await kv.get("count:all")) || "0");
         await kv.put("count:all", String(all + 1));
       }
-
-      // Unique downloads for each version, kept in the same store for later.
-      if (!seen) {
-        const countKey = "count:" + version;
-        const count = Number((await kv.get(countKey)) || "0");
-        await kv.put(countKey, String(count + 1));
-      }
     }
   } catch (err) {
     // Never block a download because of a counter problem.
@@ -89,13 +80,6 @@ export async function onRequestGet(context) {
     Location: new URL(file, url.origin).toString(),
     "Cache-Control": "no-store",
   });
-
-  if (!seen && !bot) {
-    headers.append(
-      "Set-Cookie",
-      cookieName + "=1; Path=/; Max-Age=" + COOKIE_MAX_AGE + "; SameSite=Lax; Secure"
-    );
-  }
 
   if (!seenAny && !bot) {
     headers.append(
