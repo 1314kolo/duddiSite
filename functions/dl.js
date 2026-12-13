@@ -1,6 +1,6 @@
 // /dl?v=v2  or  /dl?v=v3
-// Counts UNIQUE downloads: one user counts one time per version.
-// The marker is a cookie that lasts one year.
+// Counts unique people for the home page: one person counts one time, both versions together.
+// The marker is a cookie that lasts one year. Each version also has its own cookie.
 // One address counts only a few clicks a minute, so nobody can raise the numbers.
 // The download works even when the counter is not set up.
 
@@ -68,23 +68,17 @@ export async function onRequestGet(context) {
   try {
     const kv = context.env && context.env.DOWNLOADS;
     if (kv && !bot && !(await tooMany(kv, ip))) {
-      // All clicks.
-      const hitsKey = "hits:" + version;
-      const hits = Number((await kv.get(hitsKey)) || "0");
-      await kv.put(hitsKey, String(hits + 1));
+      // One person, both versions together. This is the number on the home page.
+      if (!seenAny) {
+        const all = Number((await kv.get("count:all")) || "0");
+        await kv.put("count:all", String(all + 1));
+      }
 
-      // Unique downloads only.
+      // Unique downloads for each version, kept in the same store for later.
       if (!seen) {
         const countKey = "count:" + version;
         const count = Number((await kv.get(countKey)) || "0");
         await kv.put(countKey, String(count + 1));
-        await kv.put("last:" + version, new Date().toISOString());
-      }
-
-      // Unique people, both versions together.
-      if (!seenAny) {
-        const all = Number((await kv.get("count:all")) || "0");
-        await kv.put("count:all", String(all + 1));
       }
     }
   } catch (err) {
