@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Duddi | Home</title>
 <link rel="icon" type="image/png" href="/duddi-256.png?v=3">
-<link rel="stylesheet" href="/style.css?v=14">
+<link rel="stylesheet" href="/style.css?v=15">
 </head>
 <body class="page-home">
   <nav class="topbar">
@@ -32,7 +32,30 @@
       .then(function (data) {
         var total = data && data.total;
         if (typeof total !== "number") throw new Error("bad answer");
-        document.getElementById("unique-count").textContent = total.toLocaleString("en-GB");
+
+        var el = document.getElementById("unique-count");
+        var show = function (n) {
+          return el.textContent = Math.round(n).toLocaleString("en-GB");
+        };
+
+        // Count up to the number in about one second: fast at the start, soft at the end.
+        if (total < 1) {
+          show(total);
+          return;
+        }
+
+        var t0 = 0;
+        var run = function (now) {
+          if (!t0) t0 = now;
+          var part = Math.min((now - t0) / 1000, 1);
+          var ease = 1 - Math.pow(1 - part, 3);
+          show(total * ease);
+          if (part < 1) window.requestAnimationFrame(run);
+          else show(total);
+        };
+
+        show(0);
+        window.requestAnimationFrame(run);
       })
       .catch(function () {
         document.querySelector(".count-line").style.display = "none";
