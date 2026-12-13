@@ -191,11 +191,7 @@
     margin: 0 0 4px;
   }
 
-  /* Private stats page */
-  .stat-card {
-    cursor: default;
-  }
-
+  /* Number on the home page */
   .stat-num {
     font-size: 2.6rem;
     font-weight: 700;
