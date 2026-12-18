@@ -180,6 +180,15 @@
     font-size: 1.5rem;
     line-height: 1.35;
     text-align: center;
+    transition: text-shadow 0.5s ease;
+  }
+
+  .os-line:hover {
+    text-shadow:
+      0 0 5px rgba(255, 0, 0, 0.45),
+      0 0 14px rgba(255, 0, 0, 0.34),
+      0 0 30px rgba(255, 0, 0, 0.2),
+      0 0 58px rgba(255, 0, 0, 0.1);
   }
 
   .count-line {
