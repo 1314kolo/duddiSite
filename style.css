@@ -191,6 +191,13 @@
       0 0 58px rgba(255, 0, 0, 0.1);
   }
 
+  /* Download page: fits in one screen, no scrolling */
+  .page-download {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
   .count-line {
     display: flex;
     flex-direction: column;
